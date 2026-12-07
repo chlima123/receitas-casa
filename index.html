@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Receitas · Charles</title>
-<meta name="description" content="Caderno de receitas do Charles — 207 receitas testadas e adaptadas.">
+<meta name="description" content="Caderno de receitas do Charles — 206 receitas testadas e adaptadas.">
 <meta name="theme-color" content="#faf6f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16120f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -160,6 +160,10 @@ main{max-width:1080px;margin:0 auto;padding:0 16px 40px}
 .actions{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:8px 12px;font-size:13px;box-shadow:var(--shadow)}
 .pill.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.pill.wa{background:#25d366;border-color:#1cbb59;color:#062b14;font-weight:600;gap:7px}
+.pill.wa svg{width:15px;height:15px;flex:0 0 auto;display:block}
+.pill.wa:active{transform:scale(.98)}
+.pill:active{transform:scale(.98)}
 
 /* markdown */
 .md{font-size:15.5px;line-height:1.66;color:var(--ink)}
@@ -192,12 +196,35 @@ footer{max-width:1080px;margin:0 auto;padding:26px 16px 10px;color:var(--muted);
 footer a{color:var(--muted)}
 
 @media print{
-  header,.chips,.subbar,footer,.sheet-top,.actions,.card .fav{display:none!important}
-  .sheet{position:static;opacity:1;pointer-events:auto;display:none}
-  body{background:#fff}
+  /* normaliza as cores: nunca imprimir o tema escuro */
+  :root{
+    --bg:#fff; --card:#fff; --ink:#111; --muted:#555; --line:#ccc;
+    --accent:#b4451f; --accent-ink:#fff; --accent-soft:#f7e5da; --green:#3d6449;
+    color-scheme:light;
+  }
+  @page{margin:16mm 14mm}
+  html,body{
+    height:auto!important; overflow:visible!important; background:#fff!important;
+    padding:0!important; margin:0!important;
+  }
+  header,.chips,.subbar,footer,.sheet-top,.actions,.card .fav,.tags,.empty{display:none!important}
+  body.is-recipe main{display:none!important}
+  .sheet{position:static;opacity:1;pointer-events:auto;display:none;overflow:visible;background:#fff}
   .sheet.open{display:block}
   .sheet-inner{padding:0;max-width:none}
-  .md table{white-space:normal}
+  .sheet h1{font-size:21pt;margin-top:0}
+  .sheet .lede{font-size:11.5pt}
+  .macrogrid{grid-template-columns:repeat(4,1fr)!important;margin-bottom:14px}
+  .macrogrid b{font-size:12pt}
+  .md{font-size:11.5pt;line-height:1.5}
+  .md h2{font-size:15pt;margin:20px 0 8px;break-after:avoid;page-break-after:avoid}
+  .md h3{font-size:8.5pt;margin:14px 0 4px;break-after:avoid;page-break-after:avoid}
+  .md h4{break-after:avoid;page-break-after:avoid}
+  .md li,.md p,.md blockquote{break-inside:avoid;page-break-inside:avoid}
+  .md a,.md a.wl{color:inherit;border-bottom:0;text-decoration:underline}
+  .md blockquote{background:#faf6f0;border-left:2px solid #b4451f}
+  .md table{white-space:normal;display:table;width:100%;break-inside:avoid;page-break-inside:avoid}
+  .md img{max-width:100%}
 }
 </style>
 </head>
@@ -499,6 +526,10 @@ function openRecipe(id, push = true) {
     ${r.d ? `<p class="lede">${esc(r.d)}</p>` : ""}
     <div class="actions">
       <button class="pill primary" id="favBig">${fav ? "★ Favorita" : "☆ Favoritar"}</button>
+      <button class="pill wa" id="waBtn" aria-label="Compartilhar no WhatsApp" title="Compartilhar no WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.21-8.23 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.7-.8-.23-.09-.4-.13-.57.12-.17.25-.66.8-.8.97-.15.17-.3.19-.55.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.75 2.67 4.25 3.74.59.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29Z"/></svg>
+        WhatsApp
+      </button>
       <button class="pill" id="printBtn">Imprimir</button>
       ${r.url ? `<a class="pill" href="${esc(r.url)}" target="_blank" rel="noopener">Ver fonte ↗</a>` : ""}
     </div>
@@ -511,13 +542,52 @@ function openRecipe(id, push = true) {
   $("#sheet").classList.add("open");
   $("#sheet").scrollTop = 0;
   document.body.style.overflow = "hidden";
+  document.body.classList.add("is-recipe");
   if (push) history.replaceState(null, "", "#r=" + encodeURIComponent(id));
   $("#favBig").onclick = () => toggleFav(id, true);
-  $("#printBtn").onclick = () => window.print();
+  $("#waBtn").onclick = () => shareWhatsApp(id);
+  $("#printBtn").onclick = printRecipe;
 }
+
+/* link permanente da receita (mesmo endereço do app + #r=id) */
+function recipeUrl(id) {
+  return location.origin + location.pathname.replace(/index\.html$/, "") + "#r=" + encodeURIComponent(id);
+}
+
+function shareText(r) {
+  let desc = (r.d || "").replace(/\s+/g, " ").trim();
+  if (desc.length > 170) desc = desc.slice(0, 170).replace(/\s+\S*$/, "").replace(/[\s,;:.\-–—]+$/, "") + "…";
+  return r.t + (desc ? " — " + desc : "") + "\n\n" + recipeUrl(r.id);
+}
+
+function shareWhatsApp(id) {
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  const url = "https://wa.me/?text=" + encodeURIComponent(shareText(r));
+  const w = window.open(url, "_blank", "noopener");
+  if (!w) location.href = url;
+}
+
+function printRecipe() {
+  document.body.classList.add("is-recipe");
+  window.print();
+}
+/* título limpo (nome da receita) no cabeçalho/rodapé da impressão */
+let printTitle = null;
+addEventListener("beforeprint", () => {
+  if (!state.open) return;
+  document.body.classList.add("is-recipe");
+  printTitle = document.title;
+  const r = RECIPES.find(x => x.id === state.open);
+  if (r) document.title = r.t;
+});
+addEventListener("afterprint", () => {
+  if (printTitle !== null) { document.title = printTitle; printTitle = null; }
+});
 
 function closeRecipe() {
   state.open = null;
+  document.body.classList.remove("is-recipe");
   $("#sheet").classList.remove("open");
   document.body.style.overflow = "";
   history.replaceState(null, "", location.pathname + location.search);
