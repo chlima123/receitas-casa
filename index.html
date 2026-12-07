@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Receitas · Charles</title>
 <meta name="description" content="Caderno de receitas do Charles — 206 receitas testadas e adaptadas.">
-<meta name="theme-color" content="#faf6f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16120f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#faf6f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Receitas">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,20 +16,9 @@
   --bg:#faf6f0; --card:#fffdfa; --ink:#241f1c; --muted:#7d7167; --line:#e9dfd2;
   --accent:#b4451f; --accent-ink:#fff; --accent-soft:#f7e5da; --green:#4c7a5b;
   --shadow:0 1px 2px rgba(60,40,20,.06),0 8px 24px -12px rgba(60,40,20,.18);
+  color-scheme:light;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#16120f; --card:#201a16; --ink:#f3ece3; --muted:#a3958a; --line:#332a24;
-    --accent:#e2774a; --accent-ink:#1a1310; --accent-soft:#33211a; --green:#7eae8d;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#16120f; --card:#201a16; --ink:#f3ece3; --muted:#a3958a; --line:#332a24;
-  --accent:#e2774a; --accent-ink:#1a1310; --accent-soft:#33211a; --green:#7eae8d;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -196,11 +184,8 @@ footer{max-width:1080px;margin:0 auto;padding:26px 16px 10px;color:var(--muted);
 footer a{color:var(--muted)}
 
 @media print{
-  /* normaliza as cores: impressão sempre clara, mesmo com o app no tema escuro */
-  :root,
-  :root[data-theme="dark"],
-  :root[data-theme="light"],
-  :root:not([data-theme="light"]){
+  /* impressão sempre clara */
+  :root{
     --bg:#fff; --card:#fff; --ink:#111; --muted:#555; --line:#ccc;
     --accent:#b4451f; --accent-ink:#fff; --accent-soft:#f7e5da; --green:#3d6449;
     color-scheme:light;
@@ -241,7 +226,6 @@ footer a{color:var(--muted)}
       <small id="totLabel"></small>
       <div class="spacer"></div>
       <button class="iconbtn" id="surprise" title="Receita aleatória" aria-label="Receita aleatória">🎲</button>
-      <button class="iconbtn" id="themeBtn" title="Tema claro/escuro" aria-label="Alternar tema">◐</button>
     </div>
     <div class="searchbar">
       <span class="mag">⌕</span>
@@ -571,9 +555,40 @@ function shareWhatsApp(id) {
   if (!w) location.href = url;
 }
 
+/* Impressão: abre um documento próprio com a receita.
+   Motivo: imprimir a casca do app travava a prévia (catálogo + ficha) e, no iPhone,
+   window.print() dentro do PWA instalado simplesmente não faz nada. Aqui a janela
+   nasce só com a receita e o print roda nela (no iPhone: Compartilhar → Imprimir). */
 function printRecipe() {
-  document.body.classList.add("is-recipe");
-  window.print();
+  const r = RECIPES.find(x => x.id === state.open);
+  if (!r) return;
+  const css = document.querySelector("style").textContent;
+  const box = document.getElementById("detail").cloneNode(true);
+  box.querySelectorAll(".actions, .tags").forEach(n => n.remove());
+  const w = window.open("", "_blank");
+  if (!w) { document.body.classList.add("is-recipe"); window.print(); return; }
+  w.document.open();
+  w.document.write(
+    '<!DOCTYPE html><html lang="pt-BR" data-theme="light"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    "<title>" + esc(r.t) + "</title><style>" + css +
+    "html,body{height:auto;background:#fff;color:#111;margin:0;padding:0;overflow:visible}" +
+    ".sheet{position:static;opacity:1;pointer-events:auto;display:block;background:#fff;overflow:visible}" +
+    ".sheet-inner{padding:14px 16px 28px;max-width:760px}" +
+    "#pbar{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;flex-wrap:wrap;" +
+    "padding:10px 16px;background:#f3ece2;border-bottom:1px solid #e9dfd2;font:13px var(--sans)}" +
+    "#pbar button{padding:9px 16px;border:0;border-radius:999px;background:#b4451f;color:#fff;font:600 13px var(--sans)}" +
+    "#pbar span{color:#7d7167}" +
+    "@media print{#pbar{display:none}.sheet-inner{padding:0}}" +
+    "</style></head><body class=\"is-recipe\">" +
+    '<div id="pbar"><button onclick="window.print()">Imprimir / PDF</button>' +
+    "<span>Se a janela de impressão não abrir: Compartilhar → Imprimir.</span></div>" +
+    '<div class="sheet open"><div class="sheet-inner">' + box.innerHTML + "</div></div>" +
+    "</body></html>"
+  );
+  w.document.close();
+  const go = () => setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 300);
+  if (w.document.readyState === "complete") go(); else w.addEventListener("load", go);
 }
 /* título limpo (nome da receita) no cabeçalho/rodapé da impressão */
 let printTitle = null;
@@ -652,24 +667,6 @@ $("#surprise").onclick = () => {
   const pool = state.list.length ? state.list : RECIPES;
   openRecipe(pool[Math.floor(Math.random() * pool.length)].id);
 };
-$("#themeBtn").onclick = () => {
-  const cur = document.documentElement.getAttribute("data-theme");
-  const next = cur === "dark" ? "light" : cur === "light" ? "" : "dark";
-  if (next) document.documentElement.setAttribute("data-theme", next);
-  else document.documentElement.removeAttribute("data-theme");
-  store.set("rc_theme", next);
-  syncThemeColor();
-};
-function syncThemeColor() {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const cur = document.documentElement.getAttribute("data-theme");
-  const isDark = cur === "dark" || (!cur && dark);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
-  const m = document.createElement("meta");
-  m.name = "theme-color";
-  m.content = isDark ? "#16120f" : "#faf6f0";
-  document.head.appendChild(m);
-}
 document.addEventListener("keydown", e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#q").focus(); $("#q").select(); }
   if (e.key === "Escape") { if (state.open) closeRecipe(); else if (state.q) $("#clr").click(); }
@@ -683,22 +680,18 @@ document.addEventListener("keydown", e => {
 
 /* ---------- boot ---------- */
 (function boot() {
-  const t = store.get("rc_theme", "");
-  if (t) document.documentElement.setAttribute("data-theme", t);
-  document.documentElement.style.colorScheme = "";
   const total = (window.BUILD && window.BUILD.total) || RECIPES.length;
   const gen = (window.BUILD && window.BUILD.generated) || "";
   $("#totLabel").textContent = total + " receitas da casa";
   $("#foot").innerHTML = `<b>${total} receitas</b> extraídas do vault <code>chlima123/010_RECEITAS</code>` +
     (gen ? ` · atualizado em ${fmtDate(gen)}` : "") +
-    `<br>Funciona offline depois da primeira visita. Favoritas e tema ficam salvos neste aparelho.`;
+    `<br>Funciona offline depois da primeira visita. Favoritas ficam salvas neste aparelho.`;
   render();
   const m = location.hash.match(/^#r=(.+)$/);
   if (m) {
     const id = decodeURIComponent(m[1]);
     if (RECIPES.some(r => r.id === id)) setTimeout(() => openRecipe(id, false), 30);
   }
-  syncThemeColor();
 })();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
