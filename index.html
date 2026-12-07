@@ -196,8 +196,11 @@ footer{max-width:1080px;margin:0 auto;padding:26px 16px 10px;color:var(--muted);
 footer a{color:var(--muted)}
 
 @media print{
-  /* normaliza as cores: nunca imprimir o tema escuro */
-  :root{
+  /* normaliza as cores: impressão sempre clara, mesmo com o app no tema escuro */
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"],
+  :root:not([data-theme="light"]){
     --bg:#fff; --card:#fff; --ink:#111; --muted:#555; --line:#ccc;
     --accent:#b4451f; --accent-ink:#fff; --accent-soft:#f7e5da; --green:#3d6449;
     color-scheme:light;
