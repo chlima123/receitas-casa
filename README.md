@@ -11,14 +11,26 @@ App instalável (PWA) das receitas do vault `010_RECEITAS/`.
   sem catálogo e sem botões de ação). É o caminho que funciona também no PWA do iPhone, onde `window.print()`
   no app instalado não faz nada.
 
-## Regerar depois de adicionar receitas no vault
+## Atualização diária (cron)
+
+O job **f3540cd28983** (`~/.hermes/scripts/receitas_casa_update.py`, todo dia às 7h) faz tudo sozinho:
+regera `data.js`, copia para o clone, sobe o cache do `sw.js`, commita/pusha e publica na Vercel.
+O projeto da Vercel **não tem integração com o GitHub** — push sozinho atualiza só o espelho do
+Pages; o site só muda com `vercel --prod`.
+
+## Regerar à mão depois de adicionar receitas no vault
 
 ```bash
 cd ~/Documents/chlima123/015_HERMES/apps/receitas-casa
 python3 parse.py                 # regrava data.js a partir de ~/Documents/chlima123/010_RECEITAS
-cp data.js /caminho/do/clone/data.js
-# no clone do repo: git add -A && git commit -m "atualiza receitas" && git push
+cp data.js ~/vercel-deploys/receitas-casa/data.js
+cd ~/vercel-deploys/receitas-casa
+# subir o cache em sw.js (receitas-vN -> vN+1), então:
+git add -A && git commit -m "atualiza receitas" && git push
+vercel --prod                    # publica em receitas-casa.vercel.app
 ```
+
+Ou simplesmente: `python3 ~/.hermes/scripts/receitas_casa_update.py`.
 
 `parse.py` extrai título, categoria (pasta), data (nome do arquivo), fonte, tags, macros
 (ficha "por porção" da seção Macros) e o corpo em markdown. Não edite `data.js` à mão.
